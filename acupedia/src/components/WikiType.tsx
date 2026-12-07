@@ -24,6 +24,7 @@ interface WikiTypeProps {
   title: string;
   onTitleChange: (value: string) => void;
   onApplyContent: (html: string, message: string) => boolean;
+  onOpenDraftList?: () => void;
 }
 
 const wikiTypeOptions: WikiTypeOption[] = [
@@ -343,7 +344,12 @@ export const wikiTemplates: Record<WikiTemplateType, string> = {
 const TEMPLATE_LOAD_MESSAGE =
   '선택한 문서 유형의 표준 양식을 불러오시겠습니까?';
 
-function WikiType({ title, onTitleChange, onApplyContent }: WikiTypeProps) {
+function WikiType({
+  title,
+  onTitleChange,
+  onApplyContent,
+  onOpenDraftList,
+}: WikiTypeProps) {
   const [selected, setSelected] = useState<WikiTemplateType>('acupointTheory');
 
   const applyTemplate = (type: WikiTemplateType) =>
@@ -367,6 +373,15 @@ function WikiType({ title, onTitleChange, onApplyContent }: WikiTypeProps) {
           onChange={(e) => onTitleChange(e.target.value)}
           autoFocus
         />
+        {onOpenDraftList && (
+          <button
+            type="button"
+            className="wikiType__draftBtn"
+            onClick={onOpenDraftList}
+          >
+            임시저장목록
+          </button>
+        )}
       </div>
 
       <div className="wikiType__typeRow">

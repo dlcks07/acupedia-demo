@@ -122,11 +122,16 @@
     @apply w-full mb-8;
   }
   .wikiType__titleBox {
-    @apply w-full mb-5;
+    @apply w-full mb-5 flex items-start justify-between gap-3;
   }
   input.wikiType__titleInput {
-    @apply h-auto p-0 m-0 border-0 rounded-none bg-transparent outline-none;
+    @apply grow min-w-0 h-auto p-0 m-0 border-0 rounded-none bg-transparent outline-none;
     line-height: 1.3;
+  }
+  button.wikiType__draftBtn {
+    @apply shrink-0 box-border h-[30px] px-3 m-0 mt-1 rounded border border-solid border-[#cfd6dd] bg-[#f3f4f6] text-[12px] font-medium text-[#6b7280] cursor-pointer whitespace-nowrap;
+    font-family: inherit;
+    @apply hover:bg-[#e5e7eb] hover:text-[#4b5563];
   }
   input.wikiType__titleInput::placeholder {
     @apply text-[#9aa6b0];
@@ -223,6 +228,81 @@
   .wikiEdit__btm-btns {
     @apply w-full flex items-center justify-end mt-[58px] gap-1;
     @apply max-sm:mt-[36px];
+  }
+
+  /* 임시저장 목록 모달 */
+  .wikiDraft__overlay {
+    @apply fixed inset-0 z-[100000] flex items-start justify-center overflow-y-auto;
+    background: rgba(20, 25, 30, 0.55);
+    padding: 80px 16px 28px;
+  }
+  .wikiDraft__modal {
+    @apply w-full bg-white rounded-xl overflow-hidden;
+    max-width: 560px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  }
+  .wikiDraft__header {
+    @apply flex items-start justify-between gap-3 px-[18px] py-[14px] border-b border-solid border-[#e3e6e9];
+  }
+  .wikiDraft__header strong {
+    @apply text-base font-bold text-[#252a31];
+  }
+  .wikiDraft__subtitle {
+    @apply m-0 mt-1 text-xs text-[#7b8490] leading-relaxed;
+  }
+  button.wikiDraft__close {
+    @apply p-0 m-0 border-0 bg-transparent text-2xl leading-none text-[#6b7280] cursor-pointer;
+  }
+  .wikiDraft__filters {
+    @apply flex gap-2 px-[18px] pt-3;
+  }
+  button.wikiDraft__filter {
+    @apply h-[30px] px-3 m-0 rounded-full border border-solid border-[#cfd6dd] bg-white text-xs text-[#68727e] cursor-pointer;
+    font-family: inherit;
+  }
+  button.wikiDraft__filter.active {
+    @apply border-blue01 bg-ltblue01 text-blue01 font-semibold;
+  }
+  .wikiDraft__list {
+    @apply m-0 p-0 list-none max-h-[420px] overflow-y-auto;
+  }
+  .wikiDraft__item {
+    @apply flex items-center gap-3 px-[18px] py-3 border-b border-solid border-[#eef0f2];
+  }
+  .wikiDraft__itemMain {
+    @apply grow min-w-0;
+  }
+  .wikiDraft__itemTitleRow {
+    @apply flex items-center gap-2;
+  }
+  .wikiDraft__itemTitle {
+    @apply text-sm font-semibold text-[#1f2937] truncate;
+  }
+  .wikiDraft__badge {
+    @apply shrink-0 px-2 py-[1px] rounded text-[11px] font-semibold;
+  }
+  .wikiDraft__badge.local {
+    @apply bg-[#f3f4f6] text-[#6b7280];
+  }
+  .wikiDraft__badge.server {
+    @apply bg-[#e8f5ee] text-[#276749];
+  }
+  .wikiDraft__itemMeta {
+    @apply m-0 mt-1 text-xs text-[#7b8490];
+  }
+  .wikiDraft__itemActions {
+    @apply flex shrink-0 gap-1;
+  }
+  button.wikiDraft__btn {
+    @apply h-[30px] px-3 m-0 rounded border border-solid border-[#cfd6dd] bg-white text-[12px] text-[#374151] cursor-pointer whitespace-nowrap;
+    font-family: inherit;
+    @apply hover:bg-[#f7f8fa];
+  }
+  button.wikiDraft__btn.primary {
+    @apply border-blue01 bg-blue01 text-white hover:bg-[#081f70];
+  }
+  .wikiDraft__empty {
+    @apply py-12 text-center text-sm text-[#7b8490];
   }
   .wikiEdit__btm-btns .btn {
     @apply max-sm:w-full;

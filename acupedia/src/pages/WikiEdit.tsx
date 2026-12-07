@@ -21,6 +21,12 @@ import WikiType, {
   wikiTemplates,
   WikiContentRequest,
 } from 'components/WikiType';
+import WikiDraftList from 'components/WikiDraftList';
+import {
+  getLatestWikiDraft,
+  upsertWikiDraft,
+  WikiDraft,
+} from 'libs/wikiDraft';
 
 function WikiEdit() {
   const dispatch = useAppDispatch();
@@ -39,8 +45,11 @@ function WikiEdit() {
   const [isLoading, setIsLoading] = useState(false);
   const [contentRequest, setContentRequest] =
     useState<WikiContentRequest | null>(null);
+  const [isDraftListOpen, setDraftListOpen] = useState(false);
   const getEditorTextRef = useRef<() => string>(() => '');
   const requestKey = useRef(0);
+  const draftPromptedRef = useRef(false);
+  const documentKey = title === 'newWiki' ? 'newWiki' : title;
   const { data, isLoading: wikiLoading } = useQuery(
     ['wikiDetail', title],
     wikiApi.wikiDocument,
@@ -145,6 +154,30 @@ function WikiEdit() {
     return true;
   };
 
+  const restoreDraft = (draft: WikiDraft) => {
+    setCurTitle(draft.title === '(제목 없음)' ? '' : draft.title);
+    requestKey.current += 1;
+    setContentRequest({ key: requestKey.current, html: draft.content });
+    setDraftListOpen(false);
+    toast(`"${draft.title}" 임시저장을 불러왔습니다.`);
+  };
+
+  const onTempSaveClick = () => {
+    const contentToSave =
+      newString.length > 0 ? newString : content || '';
+    if (!contentToSave.trim() && !curTitle.trim()) {
+      toast('저장할 제목 또는 내용이 없습니다.');
+      return;
+    }
+    const draft = upsertWikiDraft({
+      documentKey,
+      title: curTitle || (title === 'newWiki' ? '(제목 없음)' : title),
+      content: contentToSave,
+      storage: 'local',
+    });
+    toast(`"${draft.title}"을(를) 임시저장했습니다. (데모 · 로컬)`);
+  };
+
   const checkEnter = (e: any) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -176,6 +209,28 @@ function WikiEdit() {
       navigation('/login');
     }
   }, [jwtToken]);
+
+  // 같은 문서에 재진입했을 때만 복원 안내 (다른 문서 임시저장은 무시)
+  useEffect(() => {
+    if (!jwtToken || draftPromptedRef.current) return;
+    draftPromptedRef.current = true;
+
+    const latest = getLatestWikiDraft(documentKey);
+    if (!latest) return;
+
+    const label =
+      latest.title && latest.title !== '(제목 없음)'
+        ? `"${latest.title}"`
+        : '이 문서';
+    const ok = window.confirm(
+      `${label}의 임시저장된 내용이 있습니다.\n\n저장 시각: ${new Date(
+        latest.savedAt
+      ).toLocaleString('ko-KR')}\n저장 위치: ${
+        latest.storage === 'server' ? '서버' : '로컬'
+      }\n\n복원하시겠습니까?`
+    );
+    if (ok) restoreDraft(latest);
+  }, [jwtToken, documentKey]);
 
   // useEffect(() => {
   //   if (data?.status === 'BAD_REQUEST') {
@@ -242,10 +297,11 @@ function WikiEdit() {
           title={curTitle}
           onTitleChange={setCurTitle}
           onApplyContent={handleApplyContent}
+          onOpenDraftList={() => setDraftListOpen(true)}
         />
       ) : (
       <div className="subLeft__header">
-        <div className="subLeft__titleBox">
+        <div className="subLeft__titleBox wikiType__titleBox">
             <>
               {authority === 'ADMIN' ? (
                 <textarea
@@ -260,6 +316,13 @@ function WikiEdit() {
               ) : (
                 <span className="subLeft__title">{title}</span>
               )}
+              <button
+                type="button"
+                className="wikiType__draftBtn"
+                onClick={() => setDraftListOpen(true)}
+              >
+                임시저장목록
+              </button>
             </>
         </div>
 
@@ -350,6 +413,9 @@ function WikiEdit() {
       </div>
 
       <div className="wikiEdit__btm-btns">
+        <span onClick={onTempSaveClick} className="btn grey">
+          임시저장
+        </span>
         <span onClick={onSubmitClick} className="btn blue02">
           {isLoading ? <ClipLoader size={20} /> : '완료'}
         </span>
@@ -361,6 +427,13 @@ function WikiEdit() {
       <div className="subLeft__rules">
         <WikiRule />
       </div>
+
+      <WikiDraftList
+        isOpen={isDraftListOpen}
+        documentKey={documentKey}
+        onClose={() => setDraftListOpen(false)}
+        onRestore={restoreDraft}
+      />
     </div>
   );
 }

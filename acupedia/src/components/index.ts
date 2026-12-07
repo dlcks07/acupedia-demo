@@ -15,6 +15,7 @@ export { default as CommentsItem } from './CommentsItem';
 export { default as TUI } from './TUI';
 export { default as WikiRule } from './WikiRule';
 export { default as WikiType } from './WikiType';
+export { default as WikiDraftList } from './WikiDraftList';
 export {
   default as WikiLinkModal,
   WikiLinkAutocomplete,
