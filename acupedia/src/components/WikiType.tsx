@@ -25,6 +25,7 @@ interface WikiTypeProps {
   onTitleChange: (value: string) => void;
   onApplyContent: (html: string, message: string) => boolean;
   onOpenDraftList?: () => void;
+  draftCount?: number;
 }
 
 const wikiTypeOptions: WikiTypeOption[] = [
@@ -349,6 +350,7 @@ function WikiType({
   onTitleChange,
   onApplyContent,
   onOpenDraftList,
+  draftCount = 0,
 }: WikiTypeProps) {
   const [selected, setSelected] = useState<WikiTemplateType>('acupointTheory');
 
@@ -378,8 +380,18 @@ function WikiType({
             type="button"
             className="wikiType__draftBtn"
             onClick={onOpenDraftList}
+            aria-label={
+              draftCount > 0
+                ? `임시저장목록, ${draftCount}개`
+                : '임시저장목록'
+            }
           >
             임시저장목록
+            {draftCount > 0 && (
+              <span className="wikiType__draftBadge">
+                {draftCount > 99 ? '99+' : draftCount}
+              </span>
+            )}
           </button>
         )}
       </div>

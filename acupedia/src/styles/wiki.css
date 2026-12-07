@@ -129,9 +129,13 @@
     line-height: 1.3;
   }
   button.wikiType__draftBtn {
-    @apply shrink-0 box-border h-[30px] px-3 m-0 mt-1 rounded border border-solid border-[#cfd6dd] bg-[#f3f4f6] text-[12px] font-medium text-[#6b7280] cursor-pointer whitespace-nowrap;
+    @apply relative shrink-0 box-border h-[30px] px-3 m-0 mt-1 rounded border border-solid border-[#cfd6dd] bg-[#f3f4f6] text-[12px] font-medium text-[#6b7280] cursor-pointer whitespace-nowrap;
     font-family: inherit;
     @apply hover:bg-[#e5e7eb] hover:text-[#4b5563];
+  }
+  .wikiType__draftBadge {
+    @apply absolute -top-[7px] -right-[7px] min-w-[16px] h-[16px] px-[4px] rounded-full bg-[#e11d48] text-white text-[10px] font-bold leading-[16px] text-center;
+    box-sizing: border-box;
   }
   input.wikiType__titleInput::placeholder {
     @apply text-[#9aa6b0];

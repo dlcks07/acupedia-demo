@@ -24,6 +24,7 @@ import WikiType, {
 import WikiDraftList from 'components/WikiDraftList';
 import {
   getLatestWikiDraft,
+  getWikiDraftsForDocument,
   upsertWikiDraft,
   WikiDraft,
 } from 'libs/wikiDraft';
@@ -46,10 +47,15 @@ function WikiEdit() {
   const [contentRequest, setContentRequest] =
     useState<WikiContentRequest | null>(null);
   const [isDraftListOpen, setDraftListOpen] = useState(false);
+  const [draftCount, setDraftCount] = useState(0);
   const getEditorTextRef = useRef<() => string>(() => '');
   const requestKey = useRef(0);
   const draftPromptedRef = useRef(false);
   const documentKey = title === 'newWiki' ? 'newWiki' : title;
+
+  const refreshDraftCount = () => {
+    setDraftCount(getWikiDraftsForDocument(documentKey).length);
+  };
   const { data, isLoading: wikiLoading } = useQuery(
     ['wikiDetail', title],
     wikiApi.wikiDocument,
@@ -159,6 +165,7 @@ function WikiEdit() {
     requestKey.current += 1;
     setContentRequest({ key: requestKey.current, html: draft.content });
     setDraftListOpen(false);
+    refreshDraftCount();
     toast(`"${draft.title}" 임시저장을 불러왔습니다.`);
   };
 
@@ -175,6 +182,7 @@ function WikiEdit() {
       content: contentToSave,
       storage: 'local',
     });
+    refreshDraftCount();
     toast(`"${draft.title}"을(를) 임시저장했습니다. (데모 · 로컬)`);
   };
 
@@ -198,6 +206,14 @@ function WikiEdit() {
       window.removeEventListener('storage', refreshJwtToken);
     };
   }, []);
+
+  useEffect(() => {
+    refreshDraftCount();
+  }, [documentKey]);
+
+  useEffect(() => {
+    if (!isDraftListOpen) refreshDraftCount();
+  }, [isDraftListOpen]);
 
   useEffect(() => {
     if (!jwtToken) {
@@ -298,6 +314,7 @@ function WikiEdit() {
           onTitleChange={setCurTitle}
           onApplyContent={handleApplyContent}
           onOpenDraftList={() => setDraftListOpen(true)}
+          draftCount={draftCount}
         />
       ) : (
       <div className="subLeft__header">
@@ -320,8 +337,18 @@ function WikiEdit() {
                 type="button"
                 className="wikiType__draftBtn"
                 onClick={() => setDraftListOpen(true)}
+                aria-label={
+                  draftCount > 0
+                    ? `임시저장목록, ${draftCount}개`
+                    : '임시저장목록'
+                }
               >
                 임시저장목록
+                {draftCount > 0 && (
+                  <span className="wikiType__draftBadge">
+                    {draftCount > 99 ? '99+' : draftCount}
+                  </span>
+                )}
               </button>
             </>
         </div>
@@ -433,6 +460,7 @@ function WikiEdit() {
         documentKey={documentKey}
         onClose={() => setDraftListOpen(false)}
         onRestore={restoreDraft}
+        onDraftsChange={refreshDraftCount}
       />
     </div>
   );

@@ -11,6 +11,7 @@ interface WikiDraftListProps {
   documentKey?: string;
   onClose: () => void;
   onRestore: (draft: WikiDraft) => void;
+  onDraftsChange?: () => void;
 }
 
 function WikiDraftList({
@@ -18,6 +19,7 @@ function WikiDraftList({
   documentKey,
   onClose,
   onRestore,
+  onDraftsChange,
 }: WikiDraftListProps) {
   const [drafts, setDrafts] = useState<WikiDraft[]>([]);
   const [filter, setFilter] = useState<'all' | 'current'>('all');
@@ -41,6 +43,7 @@ function WikiDraftList({
     }
     deleteWikiDraft(draft.id);
     setDrafts(loadWikiDrafts());
+    onDraftsChange?.();
   };
 
   return (
