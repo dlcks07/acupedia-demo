@@ -167,6 +167,52 @@
   .exit__button-row {
     @apply flex mt-8 justify-center gap-2;
   }
+
+  /* ////////////////////  작성중인 위키  /////////////////// */
+  .myDraft__notice {
+    @apply m-0 mb-5 py-3 px-4 border-l-[3px] border-solid border-blue01 bg-ltblue01 text-sm text-[#5d6873] leading-relaxed;
+  }
+  .myDraft__empty {
+    @apply py-16 text-center text-sm text-[#7b8490];
+  }
+  .myDraft__list {
+    @apply m-0 p-0 list-none border-t border-solid border-[#e2e6ea];
+  }
+  .myDraft__item {
+    @apply flex items-center justify-between gap-4 py-4 border-b border-solid border-[#e2e6ea];
+    @apply max-sm:flex-col max-sm:items-stretch;
+  }
+  .myDraft__title {
+    @apply m-0 text-base font-semibold text-[#182f43];
+  }
+  .myDraft__meta {
+    @apply m-0 mt-1 text-sm text-[#74828f];
+  }
+  .myDraft__dot {
+    @apply mx-2 text-[#c1d6e9];
+  }
+  .myDraft__badge {
+    @apply ml-2 px-2 py-[1px] rounded text-[11px] font-semibold;
+  }
+  .myDraft__badge.local {
+    @apply bg-[#f3f4f6] text-[#6b7280];
+  }
+  .myDraft__badge.server {
+    @apply bg-[#e8f5ee] text-[#276749];
+  }
+  .myDraft__actions {
+    @apply flex shrink-0 gap-2;
+  }
+  button.myDraft__btn {
+    @apply h-9 px-4 m-0 rounded-md border border-solid border-[#cfd6dd] bg-white text-sm text-[#374151] cursor-pointer;
+    font-family: inherit;
+  }
+  button.myDraft__btn.primary {
+    @apply border-blue01 bg-blue01 text-white;
+  }
+  .myDraft .mypage__btn-row {
+    @apply mt-8 flex justify-end;
+  }
   
 }
 

@@ -24,6 +24,7 @@ import WikiType, {
 import WikiDraftList from 'components/WikiDraftList';
 import {
   getLatestWikiDraft,
+  getWikiDraftById,
   getWikiDraftsForDocument,
   upsertWikiDraft,
   WikiDraft,
@@ -200,6 +201,23 @@ function WikiEdit() {
     if (title === 'newWiki' && typeof location.state === 'string') {
       setCurTitle(location.state);
     }
+    const draftId =
+      title === 'newWiki' &&
+      location.state &&
+      typeof location.state === 'object' &&
+      'draftId' in (location.state as { draftId?: string })
+        ? (location.state as { draftId?: string }).draftId
+        : undefined;
+    if (draftId) {
+      const draft = getWikiDraftById(draftId);
+      if (draft) {
+        draftPromptedRef.current = true;
+        setCurTitle(draft.title === '(제목 없음)' ? '' : draft.title);
+        requestKey.current += 1;
+        setContentRequest({ key: requestKey.current, html: draft.content });
+        toast(`"${draft.title}" 임시저장을 불러왔습니다.`);
+      }
+    }
     window.addEventListener('storage', refreshJwtToken);
 
     return () => {
@@ -231,7 +249,15 @@ function WikiEdit() {
     if (!jwtToken || draftPromptedRef.current) return;
     draftPromptedRef.current = true;
 
-    const latest = getLatestWikiDraft(documentKey);
+    const incomingTitle =
+      title === 'newWiki' && typeof location.state === 'string'
+        ? location.state.trim()
+        : '';
+    const latest = incomingTitle
+      ? getWikiDraftsForDocument(documentKey).find(
+          (draft) => draft.title === incomingTitle
+        ) || null
+      : getLatestWikiDraft(documentKey);
     if (!latest) return;
 
     const label =
@@ -263,7 +289,7 @@ function WikiEdit() {
       <Helmet>
         <title>{`${
           title === 'newWiki'
-            ? (location.state as string) || '새 위키 작성'
+            ? curTitle.trim() || '새 위키 작성'
             : title
         } - 아큐피디아 위키 편집`}</title>
         <meta
@@ -283,7 +309,7 @@ function WikiEdit() {
           property="og:title"
           content={`${
             title === 'newWiki'
-              ? (location.state as string) || '새 위키 작성'
+              ? curTitle.trim() || '새 위키 작성'
               : title
           } - 아큐피디아 위키 편집`}
         />

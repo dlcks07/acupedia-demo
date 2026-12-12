@@ -180,8 +180,50 @@
   .wikiType__desc {
     @apply mt-4 py-3 px-4 border-l-[3px] border-solid border-blue01 bg-ltblue01 text-sm text-[#5d6873] leading-relaxed;
   }
+  .wikiNeeded__titleRow {
+    @apply w-full flex items-center justify-between gap-3;
+    @apply max-sm:flex-col max-sm:items-start;
+  }
+  .wikiNeeded__plans {
+    @apply flex shrink-0 gap-1;
+  }
+  button.wikiNeeded__plan {
+    @apply h-[30px] px-3 m-0 rounded border border-solid border-[#cfd6dd] bg-white text-xs font-semibold text-[#6b7280] cursor-pointer;
+    font-family: inherit;
+  }
+  button.wikiNeeded__plan.active {
+    @apply border-blue01 bg-blue01 text-white;
+  }
   .wikiNeeded {
     @apply my-10;
+  }
+  .wikiNeeded__tree {
+    @apply mt-6 border-t border-solid border-[#e2e6ea];
+  }
+  .wikiNeeded__group {
+    @apply border-b border-solid border-[#e2e6ea];
+  }
+  button.wikiNeeded__groupHead {
+    @apply w-full flex items-center gap-2 h-12 px-2 m-0 border-0 bg-transparent text-left text-base font-bold text-[#252a31] cursor-pointer;
+    font-family: inherit;
+  }
+  button.wikiNeeded__groupHead.open {
+    @apply text-blue01;
+  }
+  .wikiNeeded__caret {
+    @apply w-4 text-sm text-[#68727e];
+  }
+  .wikiNeeded__groupCount {
+    @apply ml-auto text-xs font-medium text-[#7b8490];
+  }
+  .wikiNeeded__groupList {
+    @apply m-0 px-8 pb-3 list-none;
+  }
+  .wikiNeeded__groupItem {
+    @apply flex items-center gap-2 leading-8;
+  }
+  .wikiNeeded__itemCat {
+    @apply text-xs text-[#9aa6b0];
   }
   .wikiNeeded__top {
     @apply flex items-center justify-between gap-4 mb-8;

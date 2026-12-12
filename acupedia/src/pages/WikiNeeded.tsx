@@ -4,27 +4,124 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useAppDispatch } from 'store';
 import settingSlice from 'slices/setting';
+import { cls } from 'libs/utils';
 import {
   loadWikiNeededCategories,
-  pickRandomItems,
   WikiNeededItem,
 } from 'libs/wikiNeeded';
 import '../styles/wiki.css';
+
+type ViewPlan = 'A' | 'B';
+
+const INITIALS = [
+  '가',
+  '나',
+  '다',
+  '라',
+  '마',
+  '바',
+  '사',
+  '아',
+  '자',
+  '차',
+  '카',
+  '타',
+  '파',
+  '하',
+];
+
+const CHOSEONG_TO_GROUP: Record<string, string> = {
+  ㄱ: '가',
+  ㄲ: '가',
+  ㄴ: '나',
+  ㄷ: '다',
+  ㄸ: '다',
+  ㄹ: '라',
+  ㅁ: '마',
+  ㅂ: '바',
+  ㅃ: '바',
+  ㅅ: '사',
+  ㅆ: '사',
+  ㅇ: '아',
+  ㅈ: '자',
+  ㅉ: '자',
+  ㅊ: '차',
+  ㅋ: '카',
+  ㅌ: '타',
+  ㅍ: '파',
+  ㅎ: '하',
+};
+
+function hangulGroup(title: string) {
+  const ch = title.trim()[0];
+  if (!ch) return '기타';
+  const code = ch.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return '기타';
+  const choseong = [
+    'ㄱ',
+    'ㄲ',
+    'ㄴ',
+    'ㄷ',
+    'ㄸ',
+    'ㄹ',
+    'ㅁ',
+    'ㅂ',
+    'ㅃ',
+    'ㅅ',
+    'ㅆ',
+    'ㅇ',
+    'ㅈ',
+    'ㅉ',
+    'ㅊ',
+    'ㅋ',
+    'ㅌ',
+    'ㅍ',
+    'ㅎ',
+  ][Math.floor((code - 0xac00) / 588)];
+  return CHOSEONG_TO_GROUP[choseong] || '기타';
+}
 
 function WikiNeeded() {
   const navigation = useNavigate();
   const location = useLocation();
   const dispatch = useAppDispatch();
-  const [shuffleKey, setShuffleKey] = useState(0);
+  const [plan, setPlan] = useState<ViewPlan>('A');
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
 
-  const columns = useMemo(
-    () =>
-      loadWikiNeededCategories().map((category) => ({
-        ...category,
-        items: pickRandomItems(category.items),
-      })),
-    [shuffleKey]
-  );
+  const groups = useMemo(() => {
+    const items = loadWikiNeededCategories().flatMap((category) =>
+      category.items.map((item) => ({
+        ...item,
+        categoryName: category.name,
+      }))
+    );
+    const unique = new Map<string, (typeof items)[number]>();
+    items.forEach((item) => {
+      if (!unique.has(item.title)) unique.set(item.title, item);
+    });
+
+    const bucket: Record<string, (typeof items)[number][]> = {};
+    Array.from(unique.values())
+      .sort((a, b) => a.title.localeCompare(b.title, 'ko'))
+      .forEach((item) => {
+        const key = hangulGroup(item.title);
+        if (!bucket[key]) bucket[key] = [];
+        bucket[key].push(item);
+      });
+
+    return [...INITIALS, '기타']
+      .filter((key) => (bucket[key] || []).length > 0)
+      .map((key) => ({ key, items: bucket[key] }));
+  }, []);
+
+  const isOpen = (key: string) => plan === 'B' || openGroups.includes(key);
+
+  const toggleGroup = (key: string) => {
+    if (plan === 'B') return;
+    setOpenGroups((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
+    );
+  };
 
   const onItemClick = (item: WikiNeededItem) => {
     const jwtToken = sessionStorage.getItem('jwtToken');
@@ -71,53 +168,84 @@ function WikiNeeded() {
         <meta property="og:image" content="https://www.acupedia.net/icons/acupedia.png"/>
       </Helmet>
 
-      <div className="subLeft__titleBox w-full">
+      <div className="subLeft__titleBox wikiNeeded__titleRow">
         <span className="subLeft__title">작성이 필요한 문서</span>
+        <div className="wikiNeeded__plans" role="tablist" aria-label="목록 표시 방식">
+          <button
+            type="button"
+            className={cls(
+              'wikiNeeded__plan',
+              plan === 'A' ? 'active' : ''
+            )}
+            onClick={() => setPlan('A')}
+          >
+            A안
+          </button>
+          <button
+            type="button"
+            className={cls(
+              'wikiNeeded__plan',
+              plan === 'B' ? 'active' : ''
+            )}
+            onClick={() => setPlan('B')}
+          >
+            B안
+          </button>
+        </div>
       </div>
 
       <div className="wikiNeeded">
-        <div className="wikiNeeded__top">
-          <p className="wikiNeeded__desc">
-            아직 작성되지 않은 문서입니다. 문서명을 누르면 바로 새 위키
-            작성을 시작할 수 있습니다.
-          </p>
-          <button
-            type="button"
-            className="wikiNeeded__shuffle"
-            onClick={() => setShuffleKey((prev) => prev + 1)}
-          >
-            다른 문서 보기
-          </button>
-        </div>
+        <p className="wikiNeeded__desc">
+          {plan === 'A'
+            ? 'A안: 가나다 상위항목이 접힌 상태로 표시됩니다. 상위항목을 누르면 하위 문서가 열립니다.'
+            : 'B안: 가나다 상위항목이 모두 펼쳐진 상태로 표시됩니다.'}{' '}
+          문서명을 누르면 새 위키 작성을 시작할 수 있습니다.
+        </p>
 
-        {columns.length === 0 ? (
+        {groups.length === 0 ? (
           <p className="wikiNeeded__empty">등록된 문서가 없습니다.</p>
         ) : (
-          <div className="wikiNeeded__grid">
-            {columns.map((column) => (
-              <section key={column.id} className="wikiNeeded__column">
-                <h3 className="wikiNeeded__columnTitle">{column.name}</h3>
-                {column.items.length === 0 ? (
-                  <p className="wikiNeeded__columnEmpty">
-                    등록된 문서가 없습니다.
-                  </p>
-                ) : (
-                  <ul className="wikiNeeded__list">
-                    {column.items.map((item) => (
-                      <li key={item.id} className="wikiNeeded__item">
-                        <button
-                          type="button"
-                          className="wikiNeeded__link"
-                          onClick={() => onItemClick(item)}
-                        >
-                          {item.title}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
+          <div className="wikiNeeded__tree">
+            {groups.map((group) => {
+              const opened = isOpen(group.key);
+              return (
+                <section key={group.key} className="wikiNeeded__group">
+                  <button
+                    type="button"
+                    className={cls(
+                      'wikiNeeded__groupHead',
+                      opened ? 'open' : ''
+                    )}
+                    onClick={() => toggleGroup(group.key)}
+                    aria-expanded={opened}
+                  >
+                    <span className="wikiNeeded__caret">{opened ? '▾' : '▸'}</span>
+                    <span>{group.key}</span>
+                    <span className="wikiNeeded__groupCount">
+                      {group.items.length}
+                    </span>
+                  </button>
+                  {opened && (
+                    <ul className="wikiNeeded__groupList">
+                      {group.items.map((item) => (
+                        <li key={item.id} className="wikiNeeded__groupItem">
+                          <button
+                            type="button"
+                            className="wikiNeeded__link"
+                            onClick={() => onItemClick(item)}
+                          >
+                            {item.title}
+                          </button>
+                          <span className="wikiNeeded__itemCat">
+                            {item.categoryName}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
           </div>
         )}
       </div>
