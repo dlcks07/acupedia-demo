@@ -140,6 +140,37 @@
   input.wikiType__titleInput::placeholder {
     @apply text-[#9aa6b0];
   }
+  button.wikiType__dupBtn {
+    @apply shrink-0 box-border h-[30px] px-3 m-0 mt-1 rounded border border-solid border-blue01 bg-white text-[12px] font-semibold text-blue01 cursor-pointer whitespace-nowrap;
+    font-family: inherit;
+    @apply hover:bg-ltblue01;
+  }
+  .wikiType__dupResult {
+    @apply mb-5 py-3 px-4 border-l-[3px] border-solid text-sm leading-relaxed;
+  }
+  .wikiType__dupResult.exact {
+    @apply border-[#c2410c] bg-[#fff7ed] text-[#9a3412];
+  }
+  .wikiType__dupResult.similar {
+    @apply border-blue01 bg-ltblue01 text-[#5d6873];
+  }
+  .wikiType__dupResult.ok {
+    @apply border-[#276749] bg-[#e8f5ee] text-[#276749];
+  }
+  .wikiType__dupTitle {
+    @apply m-0 font-semibold;
+  }
+  .wikiType__dupList {
+    @apply m-0 mt-2 pl-5;
+  }
+  .wikiType__dupNote {
+    @apply m-0 mt-2;
+  }
+  button.wikiType__dupLink {
+    @apply p-0 m-0 border-0 bg-transparent text-left text-sm text-[#3366cc] cursor-pointer;
+    font-family: inherit;
+    @apply hover:underline;
+  }
   .wikiType__typeRow {
     @apply flex flex-wrap items-center justify-between gap-3 w-full;
     @apply max-sm:flex-col max-sm:items-stretch;
@@ -224,6 +255,17 @@
   }
   .wikiNeeded__itemCat {
     @apply text-xs text-[#9aa6b0];
+  }
+  .wikiNeeded__moreRow {
+    @apply flex items-center justify-between px-8 pb-3;
+  }
+  .wikiNeeded__moreDots {
+    @apply text-sm leading-none tracking-[0.2em] text-[#9aa6b0];
+  }
+  button.wikiNeeded__more {
+    @apply p-0 m-0 border-0 bg-transparent text-[11px] font-normal leading-none text-[#7b8490] cursor-pointer;
+    font-family: inherit;
+    @apply hover:text-blue01 hover:underline;
   }
   .wikiNeeded__top {
     @apply flex items-center justify-between gap-4 mb-8;

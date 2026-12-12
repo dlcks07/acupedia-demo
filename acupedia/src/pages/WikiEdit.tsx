@@ -29,6 +29,7 @@ import {
   upsertWikiDraft,
   WikiDraft,
 } from 'libs/wikiDraft';
+import { checkWikiTitle } from 'libs/wikiTitleCheck';
 
 function WikiEdit() {
   const dispatch = useAppDispatch();
@@ -49,6 +50,7 @@ function WikiEdit() {
     useState<WikiContentRequest | null>(null);
   const [isDraftListOpen, setDraftListOpen] = useState(false);
   const [draftCount, setDraftCount] = useState(0);
+  const [titleCheckKey, setTitleCheckKey] = useState(0);
   const getEditorTextRef = useRef<() => string>(() => '');
   const requestKey = useRef(0);
   const draftPromptedRef = useRef(false);
@@ -93,6 +95,14 @@ function WikiEdit() {
         return;
       } else {
         toast('해당 제목으로 만들 수 없습니다.');
+        return;
+      }
+    }
+    if (title === 'newWiki') {
+      const titleCheck = checkWikiTitle(curTitle);
+      if (titleCheck.exact) {
+        setTitleCheckKey((key) => key + 1);
+        toast('이미 동일한 제목의 위키가 있습니다. 동일 제목은 게시할 수 없습니다.');
         return;
       }
     }
@@ -163,6 +173,7 @@ function WikiEdit() {
 
   const restoreDraft = (draft: WikiDraft) => {
     setCurTitle(draft.title === '(제목 없음)' ? '' : draft.title);
+    setTitleCheckKey((key) => key + 1);
     requestKey.current += 1;
     setContentRequest({ key: requestKey.current, html: draft.content });
     setDraftListOpen(false);
@@ -200,6 +211,7 @@ function WikiEdit() {
   useEffect(() => {
     if (title === 'newWiki' && typeof location.state === 'string') {
       setCurTitle(location.state);
+      setTitleCheckKey((key) => key + 1);
     }
     const draftId =
       title === 'newWiki' &&
@@ -213,6 +225,7 @@ function WikiEdit() {
       if (draft) {
         draftPromptedRef.current = true;
         setCurTitle(draft.title === '(제목 없음)' ? '' : draft.title);
+        setTitleCheckKey((key) => key + 1);
         requestKey.current += 1;
         setContentRequest({ key: requestKey.current, html: draft.content });
         toast(`"${draft.title}" 임시저장을 불러왔습니다.`);
@@ -341,6 +354,7 @@ function WikiEdit() {
           onApplyContent={handleApplyContent}
           onOpenDraftList={() => setDraftListOpen(true)}
           draftCount={draftCount}
+          autoCheckKey={titleCheckKey}
         />
       ) : (
       <div className="subLeft__header">

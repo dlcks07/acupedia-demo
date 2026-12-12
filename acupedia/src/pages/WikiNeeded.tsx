@@ -13,6 +13,9 @@ import '../styles/wiki.css';
 
 type ViewPlan = 'A' | 'B';
 
+const B_PREVIEW_GROUP = '다';
+const B_PREVIEW_LIMIT = 5;
+
 const INITIALS = [
   '가',
   '나',
@@ -87,6 +90,7 @@ function WikiNeeded() {
   const dispatch = useAppDispatch();
   const [plan, setPlan] = useState<ViewPlan>('A');
   const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const [daExpanded, setDaExpanded] = useState(false);
 
   const groups = useMemo(() => {
     const items = loadWikiNeededCategories().flatMap((category) =>
@@ -177,7 +181,10 @@ function WikiNeeded() {
               'wikiNeeded__plan',
               plan === 'A' ? 'active' : ''
             )}
-            onClick={() => setPlan('A')}
+            onClick={() => {
+              setPlan('A');
+              setDaExpanded(false);
+            }}
           >
             A안
           </button>
@@ -187,7 +194,10 @@ function WikiNeeded() {
               'wikiNeeded__plan',
               plan === 'B' ? 'active' : ''
             )}
-            onClick={() => setPlan('B')}
+            onClick={() => {
+              setPlan('B');
+              setDaExpanded(false);
+            }}
           >
             B안
           </button>
@@ -198,7 +208,7 @@ function WikiNeeded() {
         <p className="wikiNeeded__desc">
           {plan === 'A'
             ? 'A안: 가나다 상위항목이 접힌 상태로 표시됩니다. 상위항목을 누르면 하위 문서가 열립니다.'
-            : 'B안: 가나다 상위항목이 모두 펼쳐진 상태로 표시됩니다.'}{' '}
+            : 'B안: 가나다 상위항목이 모두 펼쳐진 상태로 표시됩니다. 다 항목은 하위 문서 5개만 먼저 보이고, 더 펼치기를 누르면 전체가 열립니다.'}{' '}
           문서명을 누르면 새 위키 작성을 시작할 수 있습니다.
         </p>
 
@@ -226,22 +236,46 @@ function WikiNeeded() {
                     </span>
                   </button>
                   {opened && (
-                    <ul className="wikiNeeded__groupList">
-                      {group.items.map((item) => (
-                        <li key={item.id} className="wikiNeeded__groupItem">
-                          <button
-                            type="button"
-                            className="wikiNeeded__link"
-                            onClick={() => onItemClick(item)}
-                          >
-                            {item.title}
-                          </button>
-                          <span className="wikiNeeded__itemCat">
-                            {item.categoryName}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <ul className="wikiNeeded__groupList">
+                        {(plan === 'B' &&
+                        group.key === B_PREVIEW_GROUP &&
+                        !daExpanded
+                          ? group.items.slice(0, B_PREVIEW_LIMIT)
+                          : group.items
+                        ).map((item) => (
+                          <li key={item.id} className="wikiNeeded__groupItem">
+                            <button
+                              type="button"
+                              className="wikiNeeded__link"
+                              onClick={() => onItemClick(item)}
+                            >
+                              {item.title}
+                            </button>
+                            <span className="wikiNeeded__itemCat">
+                              {item.categoryName}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      {plan === 'B' &&
+                        group.key === B_PREVIEW_GROUP &&
+                        !daExpanded &&
+                        group.items.length > B_PREVIEW_LIMIT && (
+                          <div className="wikiNeeded__moreRow">
+                            <span className="wikiNeeded__moreDots" aria-hidden="true">
+                              ...
+                            </span>
+                            <button
+                              type="button"
+                              className="wikiNeeded__more"
+                              onClick={() => setDaExpanded(true)}
+                            >
+                              더 펼치기
+                            </button>
+                          </div>
+                        )}
+                    </>
                   )}
                 </section>
               );

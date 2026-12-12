@@ -1,4 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import {
+  checkWikiTitle,
+  WikiTitleCheckResult,
+} from 'libs/wikiTitleCheck';
 
 export type WikiTemplateType =
   | 'acupointTheory'
@@ -26,6 +32,7 @@ interface WikiTypeProps {
   onApplyContent: (html: string, message: string) => boolean;
   onOpenDraftList?: () => void;
   draftCount?: number;
+  autoCheckKey?: number;
 }
 
 const wikiTypeOptions: WikiTypeOption[] = [
@@ -351,8 +358,30 @@ function WikiType({
   onApplyContent,
   onOpenDraftList,
   draftCount = 0,
+  autoCheckKey = 0,
 }: WikiTypeProps) {
+  const navigation = useNavigate();
   const [selected, setSelected] = useState<WikiTemplateType>('acupointTheory');
+  const [checkResult, setCheckResult] = useState<WikiTitleCheckResult | null>(
+    null
+  );
+
+  const runTitleCheck = (value: string) => {
+    const query = value.trim();
+    if (!query) {
+      toast('제목을 입력한 뒤 중복 확인을 해주세요.');
+      setCheckResult(null);
+      return;
+    }
+    setCheckResult(checkWikiTitle(query));
+  };
+
+  useEffect(() => {
+    if (!autoCheckKey || !title.trim()) return;
+    setCheckResult(checkWikiTitle(title));
+    // 제목 복원 시점에만 자동 확인하고, 이후 입력은 버튼으로 확인합니다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoCheckKey]);
 
   const applyTemplate = (type: WikiTemplateType) =>
     onApplyContent(wikiTemplates[type], TEMPLATE_LOAD_MESSAGE);
@@ -372,9 +401,25 @@ function WikiType({
           className="subLeft__title wikiType__titleInput"
           placeholder="제목을 입력해주세요."
           value={title}
-          onChange={(e) => onTitleChange(e.target.value)}
+          onChange={(e) => {
+            onTitleChange(e.target.value);
+            setCheckResult(null);
+          }}
+          onKeyPress={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              runTitleCheck(title);
+            }
+          }}
           autoFocus
         />
+        <button
+          type="button"
+          className="wikiType__dupBtn"
+          onClick={() => runTitleCheck(title)}
+        >
+          중복 확인
+        </button>
         {onOpenDraftList && (
           <button
             type="button"
@@ -395,6 +440,65 @@ function WikiType({
           </button>
         )}
       </div>
+
+      {checkResult && (
+        <div
+          className={`wikiType__dupResult ${
+            checkResult.exact ? 'exact' : checkResult.similar.length ? 'similar' : 'ok'
+          }`}
+        >
+          {checkResult.exact ? (
+            <>
+              <p className="wikiType__dupTitle">
+                이미 동일한 제목의 위키가 있습니다. 동일 제목은 게시할 수 없습니다.
+              </p>
+              <button
+                type="button"
+                className="wikiType__dupLink"
+                onClick={() =>
+                  navigation({
+                    pathname: '/wikiDetail',
+                    search: `?title=${encodeURIComponent(checkResult.exact || '')}`,
+                  })
+                }
+              >
+                {checkResult.exact}
+              </button>
+            </>
+          ) : checkResult.similar.length > 0 ? (
+            <p className="wikiType__dupTitle">유사한 제목의 위키가 존재합니다.</p>
+          ) : (
+            <p className="wikiType__dupTitle">사용할 수 있는 제목입니다.</p>
+          )}
+
+          {checkResult.similar.length > 0 && (
+            <ul className="wikiType__dupList">
+              {checkResult.similar.map((name) => (
+                <li key={name}>
+                  <button
+                    type="button"
+                    className="wikiType__dupLink"
+                    onClick={() =>
+                      navigation({
+                        pathname: '/wikiDetail',
+                        search: `?title=${encodeURIComponent(name)}`,
+                      })
+                    }
+                  >
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {!checkResult.exact && checkResult.similar.length > 0 && (
+            <p className="wikiType__dupNote">
+              정확히 동일한 제목이 아니라면 새로운 위키를 작성할 수 있습니다.
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="wikiType__typeRow">
         <div className="wikiType__typeGroup">
